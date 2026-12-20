@@ -7,18 +7,30 @@
       "name": "1 Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 300]
+      "position": [
+        0,
+        300
+      ]
     },
     {
       "parameters": {
-        "fileSelector": "/files/users.xlsx",
-        "options": {}
+        "url": "https://raw.githubusercontent.com/ahmadabushaikh11-alt/engagementlab/main/users.xlsx",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
       },
       "id": "a2",
-      "name": "2 Read Excel File",
-      "type": "n8n-nodes-base.readWriteFile",
-      "typeVersion": 1,
-      "position": [220, 300]
+      "name": "2 Download Excel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -33,7 +45,10 @@
       "name": "3 Extract From File",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
-      "position": [440, 300]
+      "position": [
+        440,
+        300
+      ]
     },
     {
       "parameters": {
@@ -44,7 +59,10 @@
       "name": "4 Loop Over Items",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [660, 300]
+      "position": [
+        660,
+        300
+      ]
     },
     {
       "parameters": {
@@ -54,16 +72,22 @@
       "name": "5 Build Batch",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [880, 380]
+      "position": [
+        880,
+        380
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $vars.ENGAGEMENTLAB_URL || 'http://localhost:8080' }}/api/n8n/engagement",
+        "url": "https://PUT-YOUR-RENDER-NAME.onrender.com/api/n8n/engagement",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-API-Token", "value": "PUT_YOUR_N8N_TOKEN_HERE" }
+            {
+              "name": "X-API-Token",
+              "value": "PUT_YOUR_N8N_TOKEN_HERE"
+            }
           ]
         },
         "sendBody": true,
@@ -75,7 +99,10 @@
       "name": "6 Send to EngagementLab",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1100, 380]
+      "position": [
+        1100,
+        380
+      ]
     },
     {
       "parameters": {
@@ -85,18 +112,92 @@
       "name": "7 Wait 1s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [1320, 380],
+      "position": [
+        1320,
+        380
+      ],
       "webhookId": "engagementlab-wait"
     }
   ],
   "connections": {
-    "1 Manual Trigger": { "main": [[{ "node": "2 Read Excel File", "type": "main", "index": 0 }]] },
-    "2 Read Excel File": { "main": [[{ "node": "3 Extract From File", "type": "main", "index": 0 }]] },
-    "3 Extract From File": { "main": [[{ "node": "4 Loop Over Items", "type": "main", "index": 0 }]] },
-    "4 Loop Over Items": { "main": [[], [{ "node": "5 Build Batch", "type": "main", "index": 0 }]] },
-    "5 Build Batch": { "main": [[{ "node": "6 Send to EngagementLab", "type": "main", "index": 0 }]] },
-    "6 Send to EngagementLab": { "main": [[{ "node": "7 Wait 1s", "type": "main", "index": 0 }]] },
-    "7 Wait 1s": { "main": [[{ "node": "4 Loop Over Items", "type": "main", "index": 0 }]] }
+    "1 Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "2 Download Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3 Extract From File": {
+      "main": [
+        [
+          {
+            "node": "4 Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4 Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "5 Build Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 Build Batch": {
+      "main": [
+        [
+          {
+            "node": "6 Send to EngagementLab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6 Send to EngagementLab": {
+      "main": [
+        [
+          {
+            "node": "7 Wait 1s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7 Wait 1s": {
+      "main": [
+        [
+          {
+            "node": "4 Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 Download Excel": {
+      "main": [
+        [
+          {
+            "node": "3 Extract From File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
   "settings": {},
   "pinData": {}
