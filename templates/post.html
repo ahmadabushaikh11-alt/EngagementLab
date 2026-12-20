@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — EngagementLab{% endblock %}
+{% block content %}
+<div class="board">
+  <div class="notice">هذا بوست تجريبي على موقع EngagementLab. كل التفاعلات هون من مستخدمين وهميين ومش منشورة على أي منصة.</div>
+  <article class="post" id="post" data-live="1">
+    <h1>{{ title }}</h1>
+    <p>{{ body }}</p>
+    <div class="reactions">
+      <span class="heart">♥</span> <b id="p-likes">{{ status.likes }}</b>
+      <span class="sep">·</span>
+      <span>💬</span> <b id="p-comments">{{ status.comments }}</b>
+    </div>
+    <ul class="comments" id="p-comment-list">
+      {% for c in comments %}
+      <li><b>{{ c.name }}</b><p>{{ c.text }}</p></li>
+      {% endfor %}
+    </ul>
+  </article>
+</div>
+{% endblock %}

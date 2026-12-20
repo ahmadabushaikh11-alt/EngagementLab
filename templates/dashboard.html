@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>١. استيراد ملف الإكسل</h2>
+  <p class="muted">الملف الافتراضي: <code>{{ excel_file }}</code>. أو ارفع ملف جديد.</p>
+  <form method="post" action="{{ url_for('import_excel') }}" enctype="multipart/form-data" class="row">
+    <input type="file" name="file" accept=".xlsx">
+    <button type="submit">استيراد وفحص</button>
+  </form>
+  {% if last_import %}
+  <div class="import {{ 'good' if last_import.ok else 'bad' }}">
+    <strong>{{ 'الملف سليم' if last_import.ok else 'الملف فيه مشاكل' }}</strong>
+    — {{ last_import.summary.users }} مستخدم، {{ last_import.summary.likes }} لايك، {{ last_import.summary.comments }} كومنت،
+    {{ last_import.summary.duplicates }} رقم مكرر.
+    {% for e in last_import.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    {% for d in last_import.duplicates %}<div class="err">مكرر: {{ d.user_id }} (صفوف {{ d.rows|join('، ') }})</div>{% endfor %}
+    {% for w in last_import.warnings %}<div class="warn">{{ w }}</div>{% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>٢. المحاكاة</h2>
+  <div class="controls">
+    <button data-action="/start" class="go">Start</button>
+    <button data-action="/stop" class="stop">Stop</button>
+    <button data-action="/reset" class="reset" data-confirm="بدك تمسح كل اللايكات والكومنتات؟">Reset</button>
+    <span id="state" class="state">{{ status.state }}</span>
+  </div>
+  <div class="bar"><div id="bar-fill" style="width: {{ status.progress }}%"></div></div>
+  <div class="stats">
+    <div><b id="s-processed">{{ status.processed }}</b><span>من <span id="s-users">{{ status.users }}</span> مستخدم</span></div>
+    <div><b id="s-likes">{{ status.likes }}</b><span>لايك / <span id="s-plikes">{{ status.planned_likes }}</span></span></div>
+    <div><b id="s-comments">{{ status.comments }}</b><span>كومنت / <span id="s-pcomments">{{ status.planned_comments }}</span></span></div>
+    <div><b id="s-dups">{{ status.duplicates_blocked }}</b><span>لايك مكرر تم منعه</span></div>
+    <div><b id="s-elapsed">{{ status.elapsed_seconds or 0 }}</b><span>ثانية</span></div>
+  </div>
+  <p class="muted">تحميل النتائج: <a href="{{ url_for('summary_csv') }}">results.csv</a> · <a href="{{ url_for('summary_json') }}">summary.json</a></p>
+</section>
+
+<section class="card">
+  <h2>٣. اختبار الاتصال مع Padlet (قراءة فقط)</h2>
+  <p class="muted">Board ID: <code>{{ board_id }}</code> · Post ID: <code>{{ post_id }}</code> · المفتاح: <code>{{ padlet_key }}</code></p>
+  <button id="padlet-test">اختبر الاتصال</button>
+  <pre id="padlet-result" class="muted">لا شيء يُرسل لـ Padlet. هذا الزر بيقرأ معلومات البورد فقط.</pre>
+</section>
+
+<section class="card">
+  <h2>٤. n8n</h2>
+  <p>نقطة الاستقبال: <code>POST /api/n8n/engagement</code> —
+    {% if n8n_enabled %}<span class="ok">مفعّلة</span>{% else %}<span class="warn">غير مفعّلة (حط N8N_TOKEN بملف .env)</span>{% endif %}</p>
+</section>
+
+<section class="card">
+  <h2>السجل</h2>
+  <ul id="logs" class="logs">
+    {% for l in logs %}<li class="lv-{{ l.level }}"><time>{{ l.created_at }}</time> {{ l.message }}</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

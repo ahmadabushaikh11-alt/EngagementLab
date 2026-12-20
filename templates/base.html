@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EngagementLab{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">EngagementLab</a>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">لوحة التحكم</a>
+      <a href="{{ url_for('demo_post') }}">البوست التجريبي</a>
+    </nav>
+    <span class="badge">موقع محاكاة مستقل</span>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
